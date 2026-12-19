@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 
 from product import Product
 from inventory import Inventory
+from database import Database
 
 
 class InventorySystem:
@@ -10,6 +11,7 @@ class InventorySystem:
 
     def __init__(self, root):
         self.inventory = Inventory()
+        self.database = Database()
         self.root = root
 
         self.root.title("SEE Optical Inventory Management System")
@@ -106,6 +108,7 @@ class InventorySystem:
             command=self.update_product
         )
         update_button.grid(row=0, column=4, padx=5)
+        self.load_inventory()
 
     def add_product(self):
         try:
@@ -141,6 +144,7 @@ class InventorySystem:
             )
 
             self.inventory.add_product(product)
+            self.database.add_product(product)
 
             self.inventory_table.insert(
                 "",
@@ -186,6 +190,7 @@ class InventorySystem:
         )
 
         self.inventory.remove_product(product_id)
+        self.database.remove_product(product_id)
         self.inventory_table.delete(item)
 
         messagebox.showinfo(
@@ -262,6 +267,7 @@ class InventorySystem:
 
                 product.update_price(price)
                 product.update_quantity(quantity)
+                self.database.update_product(product)
 
                 self.inventory_table.item(
                     item,
@@ -284,6 +290,27 @@ class InventorySystem:
                     "Invalid Input",
                     "Enter a valid price and quantity."
                 )
+
+    def load_inventory(self):
+        saved_products = self.database.get_all_products()
+
+        for product_data in saved_products:
+            product = Product(*product_data)
+
+            self.inventory.add_product(product)
+
+            self.inventory_table.insert(
+                "",
+                "end",
+                values=(
+                    product.product_id,
+                    product.name,
+                    product.category,
+                    f"${product.price:.2f}",
+                    product.quantity
+                )
+            )
+
 
 
 if __name__ == "__main__":
