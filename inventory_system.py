@@ -100,6 +100,12 @@ class InventorySystem:
             command=self.show_low_stock
         )
         low_stock_button.grid(row=0, column=3, padx=5)
+        update_button = ttk.Button(
+            button_frame,
+            text="Update Product",
+            command=self.update_product
+        )
+        update_button.grid(row=0, column=4, padx=5)
 
     def add_product(self):
         try:
@@ -226,6 +232,58 @@ class InventorySystem:
                 "Inventory Status",
                 "There are no low-stock products."
             )
+    def update_product(self):
+        selected = self.inventory_table.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "Select Product",
+                "Please select a product to update."
+            )
+            return
+
+        item = selected[0]
+        values = self.inventory_table.item(item, "values")
+        product_id = int(values[0])
+
+        product = self.inventory.search_product(product_id)
+
+        if product:
+            try:
+                price = float(self.price_entry.get())
+                quantity = int(self.quantity_entry.get())
+
+                if price < 0 or quantity < 0:
+                    messagebox.showerror(
+                        "Invalid Input",
+                        "Price and quantity cannot be negative."
+                    )
+                    return
+
+                product.update_price(price)
+                product.update_quantity(quantity)
+
+                self.inventory_table.item(
+                    item,
+                    values=(
+                        product.product_id,
+                        product.name,
+                        product.category,
+                        f"${price:.2f}",
+                        quantity
+                    )
+                )
+
+                messagebox.showinfo(
+                    "Success",
+                    "Product updated successfully!"
+                )
+
+            except ValueError:
+                messagebox.showerror(
+                    "Invalid Input",
+                    "Enter a valid price and quantity."
+                )
 
 
 if __name__ == "__main__":
